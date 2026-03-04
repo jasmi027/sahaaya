@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAHAAYA 2.0 – inclusive smart home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1729 0%, #1d2f47 100%);
+            color: #f0f4fa;
+            transition: all 0.2s ease;
+            min-height: 100vh;
+        }
+
+        /* elder mode (large everything) */
+        body.elder-mode {
+            font-size: 1.4rem;
+        }
+
+        body.elder-mode .device {
+            font-size: 2rem;
+            padding: 2.2rem 1rem;
+            border-radius: 1.5rem;
+        }
+
+        body.elder-mode nav button,
+        body.elder-mode .controls button,
+        body.elder-mode select {
+            font-size: 1.3rem;
+            padding: 0.8rem 1.5rem;
+        }
+
+        body.elder-mode .status-panel {
+            font-size: 1.5rem;
+        }
+
+        body.elder-mode input {
+            font-size: 1.4rem;
+            padding: 0.9rem;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(0, 10, 20, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            border-bottom: 1px solid #3f5e7a;
+        }
+
+       nav h2 {
+    font-weight: 400;
+    letter-spacing: 1px;
+    background: linear-gradient(130deg, #b3e5fc, #a0d6ff);
+    -webkit-background-clip: text;
+    background-clip: text;  /* Standard property added */
+    -webkit-text-fill-color: transparent;
+    color: transparent;      /* Fallback for browsers that don't support text-fill-color */
+}
+        nav div {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        nav select, nav button {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 40px;
+            background: #1f3a4b;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #3f688b;
+        }
+
+        nav button {
+            background: #2b5270;
+            border: 1px solid #74b9ff;
+        }
+
+        nav button:hover {
+            background: #3f6e94;
+        }
+
+        .page {
+            padding: 120px 5% 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        #dashboardTitle {
+            font-size: 2.2rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+            border-left: 6px solid #57c7ff;
+            padding-left: 1.5rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin: 40px 0 30px;
+        }
+
+        .device {
+            background: rgba(255, 255, 255, 0.92);
+            color: #111c2b;
+            padding: 2.5rem 1rem;
+            border-radius: 32px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.7rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.5), inset 0 -2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: 0.2s;
+            border: 3px solid transparent;
+            backdrop-filter: blur(4px);
+        }
+
+        .device.active {
+            background: linear-gradient(145deg, #a0ecff, #3dc6ff);
+            border-color: #ffffff;
+            color: #001d34;
+            box-shadow: 0 0 25px #5bc5ff;
+        }
+
+        .device:active {
+            transform: scale(0.97);
+        }
+
+        .status-panel {
+            background: rgba(0, 20, 40, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 2rem 2rem;
+            border-radius: 40px;
+            margin-top: 25px;
+            border: 1px solid #3f6792;
+        }
+
+        .status-panel h3 {
+            font-size: 1.8rem;
+            font-weight: 400;
+            margin-bottom: 0.8rem;
+            color: #b7e1ff;
+        }
+
+        #statusText {
+            font-size: 1.4rem;
+            background: #0b1e30;
+            padding: 1rem 2rem;
+            border-radius: 60px;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            border: 1px solid #30658a;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .controls input {
+            flex: 3 1 260px;
+            padding: 1rem 1.8rem;
+            border-radius: 50px;
+            border: none;
+            background: #eef5ff;
+            font-size: 1.1rem;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .controls input:focus {
+            border-color: #00b0ff;
+            outline: none;
+            background: white;
+        }
+
+        .controls button {
+            flex: 1 0 auto;
+            padding: 1rem 1.8rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            background: #265d87;
+            color: white;
+            cursor: pointer;
+            font-size: 1.1rem;
+            border: 1px solid #7fb3dc;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .controls button:hover {
+            background: #3174a8;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px #001c33;
+        }
+
+        .controls button:last-child {
+            background: #b83245;
+            border-color: #ff9999;
+        }
+
+        .controls button:last-child:hover {
+            background: #d43f52;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.8rem;
+            background: #0b1b2c;
+            color: #94b7d3;
+            font-size: 1.1rem;
+            border-top: 1px solid #17334b;
+        }
+
+        /* voice pulse (optional micro interaction) */
+        .listening {
+            animation: pulse 1.3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 #9bd2ff; }
+            70% { box-shadow: 0 0 0 15px rgba(0,160,255,0); }
+        }
+
+        /* responsive */
+        @media (max-width:600px) {
+            .page { padding-top: 140px; }
+            nav { flex-direction: column; gap: 12px; }
+            nav div { flex-wrap: wrap; justify-content: center; }
+            .dashboard { grid-template-columns: 1fr 1fr; }
+            .device { font-size: 1.4rem; padding: 2rem 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2 id="title">SAHAAYA 2.0</h2>
+    <div>
+        <select id="languageSelect" onchange="changeLanguage()" aria-label="select language">
+            <option value="en">🇬🇧 English</option>
+            <option value="ta">🇮🇳 தமிழ்</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+        </select>
+        <button onclick="toggleElderMode()" id="elderBtn">🧓 Elder Mode</button>
+    </div>
+</nav>
+
+<section class="page">
+    <h1 id="dashboardTitle">Smart Home Dashboard</h1>
+
+    <div class="dashboard">
+        <div class="device" onclick="toggleDevice('tv')" id="tv">📺 TV</div>
+        <div class="device" onclick="toggleDevice('lights')" id="lights">💡 Lights</div>
+        <div class="device" onclick="toggleDevice('fan')" id="fan">🌀 Fan</div>
+        <div class="device" onclick="toggleDevice('grocery')" id="grocery">🛒 Grocery</div>
+    </div>
+
+    <div class="status-panel">
+        <h3>📋 Status</h3>
+        <p id="statusText">No device active</p>
+
+        <div class="controls">
+            <input type="text" id="textCommand" placeholder="💬 type command (light, tv, fan, grocery)..." enterkeyhint="send">
+            <button onclick="processTextCommand()">📨 Send</button>
+            <button onclick="startVoice()" id="voiceBtn">🎤 Voice</button>
+            <button onclick="emergency()">🚨 Help</button>
+        </div>
+    </div>
+</section>
+
+<footer>
+    🌐 Inclusive smart interaction — SAHAAYA 2.0 © 2026
+</footer>
+
+<script>
+    (function() {
+        // ========== DEVICE STATE (localStorage) ==========
+        let devices = { tv: false, lights: false, fan: false, grocery: false };
+
+        // load from localStorage
+        const saved = localStorage.getItem('sahaaya_devices');
+        if (saved) {
+            try {
+                devices = JSON.parse(saved);
+                // ensure all keys exist (in case new device added)
+                if (typeof devices.tv !== 'boolean') devices.tv = false;
+                if (typeof devices.lights !== 'boolean') devices.lights = false;
+                if (typeof devices.fan !== 'boolean') devices.fan = false;
+                if (typeof devices.grocery !== 'boolean') devices.grocery = false;
+            } catch (e) {}
+        }
+
+        function saveState() {
+            localStorage.setItem('sahaaya_devices', JSON.stringify(devices));
+        }
+
+        window.toggleDevice = function(device) {
+            if (devices.hasOwnProperty(device)) {
+                devices[device] = !devices[device];
+                updateUI();
+                saveState();
+
+                // Speak in simple english (or tamil/hindi might be nicer, but keep universal)
+                let msg = device + (devices[device] ? ' on' : ' off');
+                speak(msg);
+            }
+        };
+
+        function updateUI() {
+            for (let d in devices) {
+                const el = document.getElementById(d);
+                if (el) {
+                    if (devices[d]) {
+                        el.classList.add('active');
+                    } else {
+                        el.classList.remove('active');
+                    }
+                }
+            }
+            updateStatus();
+        }
+
+        function updateStatus() {
+            let activeDevices = Object.keys(devices).filter(d => devices[d]);
+            let statusEl = document.getElementById('statusText');
+            if (activeDevices.length > 0) {
+                statusEl.innerText = '✅ Active: ' + activeDevices.map(d => d.charAt(0).toUpperCase() + d.slice(1)).join(', ');
+            } else {
+                statusEl.innerText = '😴 No device active';
+            }
+        }
+
+        // initial update
+        updateUI();
+
+        // ========== ELDER MODE ==========
+        window.toggleElderMode = function() {
+            document.body.classList.toggle('elder-mode');
+            // change button text subtle
+            const btn = document.getElementById('elderBtn');
+            if (document.body.classList.contains('elder-mode')) {
+                btn.innerText = '🧓 Elder ON';
+            } else {
+                btn.innerText = '🧓 Elder Mode';
+            }
+        };
+
+        // ========== TEXT COMMAND ==========
+        window.processTextCommand = function() {
+            let inputField = document.getElementById('textCommand');
+            let cmd = inputField.value.trim().toLowerCase();
+
+            if (cmd === '') return;
+
+            // check for keywords (multilingual coverage using simple mapping)
+            if (cmd.includes('light') || cmd.includes('lamp') || cmd.includes('വിളക്ക്') || cmd.includes('लाइट') || cmd.includes('விளக்கு') || cmd.includes('luz')) {
+                toggleDevice('lights');
+            }
+            if (cmd.includes('tv') || cmd.includes('டிவி') || cmd.includes('टीवी') || cmd.includes('tele') || cmd.includes('television')) {
+                toggleDevice('tv');
+            }
+            if (cmd.includes('fan') || cmd.includes('поклонник') || cmd.includes('पंखा') || cmd.includes('விசிறி') || cmd.includes('ventilador')) {
+                toggleDevice('fan');
+            }
+            if (cmd.includes('grocery') || cmd.includes('grocer') || cmd.includes('किराना') || cmd.includes('மளிகை') || cmd.includes('杂货') || cmd.includes('épicerie')) {
+                toggleDevice('grocery');
+            }
+
+            // also catch simple words like "on light" "off light"? We treat as toggle, but it's fine.
+            inputField.value = ''; // clear
+        };
+
+        // Allow pressing Enter in text field
+        document.getElementById('textCommand').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                processTextCommand();
+            }
+        });
+
+        // ========== VOICE RECOGNITION ==========
+        window.startVoice = function() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert('Voice recognition not supported in this browser. Try Chrome, Edge, or Safari.');
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            const langSelect = document.getElementById('languageSelect').value;
+            let lang = 'en-US';
+
+            if (langSelect === 'ta') lang = 'ta-IN';
+            else if (langSelect === 'hi') lang = 'hi-IN';
+            else lang = 'en-US';
+
+            recognition.lang = lang;
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            // visual hint
+            const voiceBtn = document.getElementById('voiceBtn');
+            voiceBtn.classList.add('listening');
+            voiceBtn.innerText = '🎤 Listening...';
+
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                let transcript = event.results[0][0].transcript.toLowerCase();
+                console.log('heard:', transcript);
+
+                // multilingual command detection (mix of english, tamil, hindi, phonetic)
+                if (transcript.includes('light') || transcript.includes('lamp') || transcript.includes('luz') || transcript.includes('विकु') || transcript.includes('விளக்கு') || transcript.includes('ライト') || transcript.includes('लाइट')) {
+                    toggleDevice('lights');
+                }
+                else if (transcript.includes('tv') || transcript.includes('டிவி') || transcript.includes('टीवी') || transcript.includes('televi')) {
+                    toggleDevice('tv');
+                }
+                else if (transcript.includes('fan') || transcript.includes('पंखा') || transcript.includes('விசிறி') || transcript.includes('pankha') || transcript.includes('ventilador')) {
+                    toggleDevice('fan');
+                }
+                else if (transcript.includes('grocery') || transcript.includes('kirana') || transcript.includes('मळिगै') || transcript.includes('माल') || transcript.includes('மளிகை') || transcript.includes('groceries')) {
+                    toggleDevice('grocery');
+                }
+                // fallback: check words separately
+                else {
+                    if (transcript.includes('on') || transcript.includes('off')) {
+                        if (transcript.includes('light')) toggleDevice('lights');
+                        if (transcript.includes('tv')) toggleDevice('tv');
+                        if (transcript.includes('fan')) toggleDevice('fan');
+                        if (transcript.includes('grocery')) toggleDevice('grocery');
+                    }
+                }
+
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerText = '🎤 Voice';
+            };
+
+            recognition.onerror = function() {
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerText = '🎤 Voice';
+                speak('Sorry, try again');
+            };
+
+            recognition.onend = function() {
+                voiceBtn.classList.remove('listening');
+                voiceBtn.innerText = '🎤 Voice';
+            };
+        };
+
+        // ========== SPEECH OUTPUT ==========
+        function speak(text) {
+            if (!window.speechSynthesis) return;
+            // cancel any ongoing to avoid overlapping
+            speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            // set language based on current selection for voice accent (approximate)
+            const langSel = document.getElementById('languageSelect').value;
+            if (langSel === 'ta') utterance.lang = 'ta-IN';
+            else if (langSel === 'hi') utterance.lang = 'hi-IN';
+            else utterance.lang = 'en-US';
+            speechSynthesis.speak(utterance);
+        }
+        window.speak = speak;  // expose for other functions
+
+        // ========== EMERGENCY ==========
+        window.emergency = function() {
+            // visual alert
+            alert('🚨 Emergency alert: Caregiver has been notified (simulated).');
+            speak('Attention, caregiver has been notified');
+            // also show in status
+            const status = document.getElementById('statusText');
+            status.innerText = '⚠️ Emergency sent at ' + new Date().toLocaleTimeString();
+        };
+
+        // ========== LANGUAGE UI (static translation) ==========
+        window.changeLanguage = function() {
+            const lang = document.getElementById('languageSelect').value;
+            const titleEl = document.getElementById('title');
+            const dashTitle = document.getElementById('dashboardTitle');
+
+            if (lang === 'ta') {
+                titleEl.innerText = 'சகாயா 2.0';
+                dashTitle.innerText = 'ஸ்மார்ட் வீட்டுக் கட்டுப்பாடு';
+            } else if (lang === 'hi') {
+                titleEl.innerText = 'सहाया 2.0';
+                dashTitle.innerText = 'स्मार्ट होम नियंत्रण';
+            } else {
+                titleEl.innerText = 'SAHAAYA 2.0';
+                dashTitle.innerText = 'Smart Home Dashboard';
+            }
+        };
+
+        // set initial language (english)
+        changeLanguage();
+
+        // minor: ensure grocery toggles nicely (just like other devices)
+        // initial active states already done
+
+        // extra helper: re-run status update after any toggle
+    })();
+</script>
+</body>
+</html>
